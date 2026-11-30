@@ -25,5 +25,6 @@ public class Team
     }
 
     public ICollection<TournamentTeam> TournamentTeams = [];
-    public ICollection<MatchTeam> MatchTeams = [];
+    public ICollection<Match> HomeMatches { get; set; } = [];
+    public ICollection<Match> AwayMatches { get; set; } = [];
 }

@@ -13,14 +13,12 @@ public class UnitOfWork : IUnitOfWork
         Teams = new TeamRepository(context);
         TournamentTeams = new TournamentTeamRepository(context);
         Matches = new MatchRepository(context);
-        MatchTeams = new MatchTeamRepository(context);
     }
 
     public ITournamentRepository Tournaments { get; }
     public ITeamRepository Teams { get; }
     public ITournamentTeamRepository TournamentTeams { get; }
     public IMatchRepository Matches { get; }
-    public IMatchTeamRepository MatchTeams { get; }
 
     public async Task<bool> CompleteAsync()
     {

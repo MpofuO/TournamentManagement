@@ -4,19 +4,16 @@ using API.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace API.Migrations
+namespace API.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261126222528_AddTeamNormalizedName")]
-    partial class AddTeamNormalizedName
+    partial class AppDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -33,6 +30,18 @@ namespace API.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MatchId"));
 
+                    b.Property<int>("AwayTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AwayTeamScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HomeTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HomeTeamScore")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("MatchDate")
                         .HasColumnType("datetime2");
 
@@ -41,38 +50,20 @@ namespace API.Migrations
 
                     b.HasKey("MatchId");
 
+                    b.HasIndex("AwayTeamId");
+
+                    b.HasIndex("HomeTeamId");
+
                     b.HasIndex("TournamentId");
 
-                    b.ToTable("Matches");
-                });
+                    b.ToTable("Match", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Matches_DifferentTeams", "[HomeTeamId] <> [AwayTeamId]");
 
-            modelBuilder.Entity("API.Entities.MatchTeam", b =>
-                {
-                    b.Property<int>("MatchTeamId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                            t.HasCheckConstraint("CK_Matches_GoalsRange", "([HomeTeamScore] IS NULL OR [HomeTeamScore] BETWEEN 0 AND 99) AND ([AwayTeamScore] IS NULL OR [AwayTeamScore] BETWEEN 0 AND 99)");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MatchTeamId"));
-
-                    b.Property<int>("GoalsScored")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsWinner")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("MatchId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TeamID")
-                        .HasColumnType("int");
-
-                    b.HasKey("MatchTeamId");
-
-                    b.HasIndex("MatchId");
-
-                    b.HasIndex("TeamID");
-
-                    b.ToTable("MatchTeams");
+                            t.HasCheckConstraint("CK_Matches_ResultComplete", "([HomeTeamScore] IS NULL AND [AwayTeamScore] IS NULL) OR ([HomeTeamScore] IS NOT NULL AND [AwayTeamScore] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("API.Entities.Team", b =>
@@ -105,7 +96,7 @@ namespace API.Migrations
                     b.HasIndex("NormalizedTeamName")
                         .IsUnique();
 
-                    b.ToTable("Teams");
+                    b.ToTable("Team", (string)null);
                 });
 
             modelBuilder.Entity("API.Entities.Tournament", b =>
@@ -135,7 +126,7 @@ namespace API.Migrations
 
                     b.HasKey("TournamentId");
 
-                    b.ToTable("Tournaments");
+                    b.ToTable("Tournament", (string)null);
                 });
 
             modelBuilder.Entity("API.Entities.TournamentTeam", b =>
@@ -156,39 +147,37 @@ namespace API.Migrations
 
                     b.HasIndex("TeamID");
 
-                    b.HasIndex("TournamentId");
+                    b.HasIndex("TournamentId", "TeamID")
+                        .IsUnique();
 
-                    b.ToTable("TournamentTeams");
+                    b.ToTable("TournamentTeam", (string)null);
                 });
 
             modelBuilder.Entity("API.Entities.Match", b =>
                 {
+                    b.HasOne("API.Entities.Team", "AwayTeam")
+                        .WithMany("AwayMatches")
+                        .HasForeignKey("AwayTeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("API.Entities.Team", "HomeTeam")
+                        .WithMany("HomeMatches")
+                        .HasForeignKey("HomeTeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("API.Entities.Tournament", "Tournament")
                         .WithMany("Matches")
                         .HasForeignKey("TournamentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("AwayTeam");
+
+                    b.Navigation("HomeTeam");
+
                     b.Navigation("Tournament");
-                });
-
-            modelBuilder.Entity("API.Entities.MatchTeam", b =>
-                {
-                    b.HasOne("API.Entities.Match", "Match")
-                        .WithMany("MatchTeams")
-                        .HasForeignKey("MatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("API.Entities.Team", "Team")
-                        .WithMany()
-                        .HasForeignKey("TeamID")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Match");
-
-                    b.Navigation("Team");
                 });
 
             modelBuilder.Entity("API.Entities.TournamentTeam", b =>
@@ -210,13 +199,12 @@ namespace API.Migrations
                     b.Navigation("Tournament");
                 });
 
-            modelBuilder.Entity("API.Entities.Match", b =>
-                {
-                    b.Navigation("MatchTeams");
-                });
-
             modelBuilder.Entity("API.Entities.Team", b =>
                 {
+                    b.Navigation("AwayMatches");
+
+                    b.Navigation("HomeMatches");
+
                     b.Navigation("TournamentTeams");
                 });
 

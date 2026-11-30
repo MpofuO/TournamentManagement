@@ -6,6 +6,5 @@ public interface IUnitOfWork
     ITeamRepository Teams { get; }
     ITournamentTeamRepository TournamentTeams { get; }
     IMatchRepository Matches { get; }
-    IMatchTeamRepository MatchTeams { get; }
     Task<bool> CompleteAsync();
 }
