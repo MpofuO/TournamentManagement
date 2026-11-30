@@ -4,8 +4,6 @@ using API.Extensions;
 using API.Helpers;
 using API.Interfaces;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 
 namespace API.Controllers;
 
@@ -39,18 +37,14 @@ public class TeamsController(IUnitOfWork uow) : BaseController
         var newTeam = teamDto.ToEntity();
         await uow.Teams.CreateAsync(newTeam);
 
-        try
-        {
-            if (await uow.CompleteAsync())
-            {
-                return Ok(newTeam.ToDto());
-            }
-            return BadRequest("Failed to create team.");
-        }
-        catch (DbUpdateException exception) when (IsUniqueConstraintViolation(exception))
-        {
+        var result = await uow.CompleteAsync();
+
+        if (result.Succeeded) return Ok(newTeam.ToDto());
+
+        if (result.IsDuplicate)
             return Conflict("A team with the same name or abbreviation already exists.");
-        }
+
+        return BadRequest("Failed to create team.");
     }
 
     [HttpPost("bulk/preview")]
@@ -121,18 +115,14 @@ public class TeamsController(IUnitOfWork uow) : BaseController
             await uow.Teams.CreateAsync(team);
         }
 
-        try
-        {
-            if (await uow.CompleteAsync())
-            {
-                return Ok("Teams created successfully.");
-            }
-            return BadRequest("Failed to create teams.");
-        }
-        catch (DbUpdateException exception) when (IsUniqueConstraintViolation(exception))
-        {
+        var result = await uow.CompleteAsync();
+
+        if (result.Succeeded) return Ok("Teams created successfully.");
+
+        if (result.IsDuplicate)
             return Conflict("A team with the same name or abbreviation already exists. No teams were created.");
-        }
+
+        return BadRequest("Failed to create teams.");
     }
 
     [HttpPatch("{teamId:int}")]
@@ -151,18 +141,15 @@ public class TeamsController(IUnitOfWork uow) : BaseController
             return BadRequest("A team with the same abbreviation already exists.");
         team.Abbreviation = string.IsNullOrWhiteSpace(teamDto.Abbreviation) ? team.Abbreviation : teamDto.Abbreviation;
 
-        try
-        {
-            if (await uow.CompleteAsync())
-            {
-                return Ok("Team updated successfully.");
-            }
-            return BadRequest("Team not updated. Please check the provided data.");
-        }
-        catch (DbUpdateException exception) when (IsUniqueConstraintViolation(exception))
-        {
+        var result = await uow.CompleteAsync();
+
+        if (result.Succeeded)
+            return Ok("Team updated successfully.");
+
+        if (result.Error is not null && result.IsDuplicate)
             return Conflict("A team with the same name or abbreviation already exists.");
-        }
+
+        return BadRequest("Team not updated. Please check the provided data.");
 
     }
 
@@ -183,15 +170,11 @@ public class TeamsController(IUnitOfWork uow) : BaseController
 
         await uow.Teams.DeleteAsync(team);
 
-        if (await uow.CompleteAsync())
+        var result = await uow.CompleteAsync();
+        if (result.Succeeded)
         {
             return Ok("Team deleted successfully.");
         }
         return BadRequest("Failed to delete team.");
-    }
-
-    private static bool IsUniqueConstraintViolation(DbUpdateException exception)
-    {
-        return exception.GetBaseException() is SqlException { Number: 2601 or 2627 };
     }
 }

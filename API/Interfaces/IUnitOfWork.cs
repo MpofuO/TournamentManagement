@@ -1,3 +1,5 @@
+using API.Data;
+
 namespace API.Interfaces;
 
 public interface IUnitOfWork
@@ -6,5 +8,5 @@ public interface IUnitOfWork
     ITeamRepository Teams { get; }
     ITournamentTeamRepository TournamentTeams { get; }
     IMatchRepository Matches { get; }
-    Task<bool> CompleteAsync();
+    Task<SaveResult> CompleteAsync();
 }

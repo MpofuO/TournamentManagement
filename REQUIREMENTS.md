@@ -50,7 +50,7 @@ The application must be comfortable to use on a laptop screen. Phone use is not 
    4. The status becomes *In progress*.
 
 5. **Set a match date.**
-   1. Open a match and pick a day, or clear the date.
+   1. Open a match and pick a day. A set date can be updated, but not cleared.
    2. If either team already has another match on that day, in any tournament, the app refuses. The message names the team, the day and the other match.
 
 6. **Enter a result.**

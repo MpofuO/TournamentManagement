@@ -226,6 +226,149 @@
 					"response": []
 				}
 			]
-		}
+		},
+				{
+					"name": "Matches",
+					"item": [
+						{
+							"name": "Get match",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/matches/:matchId",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"matches",
+										":matchId"
+									],
+									"variable": [
+										{
+											"key": "matchId",
+											"value": "1",
+											"description": "Id of the match"
+										}
+									]
+								},
+								"description": "MatchesController.GetMatch. Returns a MatchDto with matchId, matchDate, homeTeamScore, awayTeamScore, homeTeamName, and awayTeamName. Returns 404 if the match does not exist."
+							},
+							"response": []
+						},
+						{
+							"name": "Set match date",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "\"2026-12-01T18:00:00Z\"",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{url}}/api/matches/:matchId",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"matches",
+										":matchId"
+									],
+									"variable": [
+										{
+											"key": "matchId",
+											"value": "1",
+											"description": "Id of the match"
+										}
+									]
+								},
+								"description": "MatchesController.SetMatchDate. Body is a JSON string containing the new date/time in ISO 8601 format. Returns 204 on success, 404 if the match does not exist, or 400 if the update fails."
+							},
+							"response": []
+						},
+						{
+							"name": "Set match result",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n\t\"homeTeamScore\": 2,\n\t\"awayTeamScore\": 1\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{url}}/api/matches/:matchId/result",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"matches",
+										":matchId",
+										"result"
+									],
+									"variable": [
+										{
+											"key": "matchId",
+											"value": "1",
+											"description": "Id of the match"
+										}
+									]
+								},
+								"description": "MatchesController.SetMatchResult. Body is a MatchResultDto; each score must be an integer from 0 to 99. Returns 200 on success, 404 if the match does not exist, or 400 if validation or the update fails."
+							},
+							"response": []
+						},
+						{
+							"name": "Delete match result",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{url}}/api/matches/:matchId/result",
+									"host": [
+										"{{url}}"
+									],
+									"path": [
+										"api",
+										"matches",
+										":matchId",
+										"result"
+									],
+									"variable": [
+										{
+											"key": "matchId",
+											"value": "1",
+											"description": "Id of the match"
+										}
+									]
+								},
+								"description": "MatchesController.DeleteMatchResult. Clears both scores. Returns 200 on success, 404 if the match does not exist, or 400 if the update fails."
+							},
+							"response": []
+						}
+					]
+				}
 	]
 }

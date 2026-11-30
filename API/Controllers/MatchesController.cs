@@ -21,8 +21,15 @@ public class MatchesController(IUnitOfWork uow) : BaseController
         var match = await uow.Matches.GetByIdAsync(matchId);
         if (match == null) return NotFound("Match not found");
 
+        var matchWithSameDate = await uow.Matches.GetByDateAsync(match.TournamentId, date);
+        if (matchWithSameDate != null && matchWithSameDate.MatchId != matchId)
+        {
+            return Conflict("A match in this tournament is already scheduled on this date.");
+        }
+
         match.MatchDate = date;
-        if (await uow.CompleteAsync()) return NoContent();
+        var saveResult = await uow.CompleteAsync();
+        if (saveResult.Succeeded) return NoContent();
 
         return BadRequest("Failed to update match date");
     }
@@ -35,7 +42,9 @@ public class MatchesController(IUnitOfWork uow) : BaseController
 
         match.HomeTeamScore = result.HomeTeamScore;
         match.AwayTeamScore = result.AwayTeamScore;
-        if (await uow.CompleteAsync()) return Ok("Match result updated successfully");
+
+        var saveResult = await uow.CompleteAsync();
+        if (saveResult.Succeeded) return Ok("Match result updated successfully");
 
         return BadRequest("Failed to update match result");
     }
@@ -48,7 +57,8 @@ public class MatchesController(IUnitOfWork uow) : BaseController
 
         match.HomeTeamScore = null;
         match.AwayTeamScore = null;
-        if (await uow.CompleteAsync()) return Ok("Match result deleted successfully");
+        var saveResult = await uow.CompleteAsync();
+        if (saveResult.Succeeded) return Ok("Match result deleted successfully");
 
         return BadRequest("Failed to delete match result");
     }
